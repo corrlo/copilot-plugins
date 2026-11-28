@@ -1,10 +1,14 @@
 # Corrlo — GitHub Copilot / VS Code Agent Plugin
 
-Agent Plugins 1.0 package for **GitHub Copilot**: portable skills + Copilot agent/commands + remote Corrlo MCP.
+Agent Plugins 1.0 package for **GitHub Copilot**: portable skills, a Corrlo-focused agent, and the remote Corrlo MCP server.
 
-- **MCP:** `https://mcp.corrlo.com/mcp` (`com.corrlo/mcp` in the official MCP Registry)
-- **Auth:** App Connect OAuth (DCR + PKCE). Consent: `https://www.corrlo.com/oauth/app-connect/consent`
-- **Version:** `1.1.0`
+| | |
+|---|---|
+| **MCP** | `https://mcp.corrlo.com/mcp` (`com.corrlo/mcp`) |
+| **Auth** | App Connect OAuth (DCR + PKCE) |
+| **Consent** | https://www.corrlo.com/oauth/app-connect/consent |
+| **Docs** | https://www.corrlo.com/mcp |
+| **Version** | See `plugin.json` |
 
 ## What’s inside
 
@@ -16,10 +20,28 @@ Agent Plugins 1.0 package for **GitHub Copilot**: portable skills + Copilot agen
 | Agent | `com.github.copilot/agents/corrlo-workspace.agent.md` | Corrlo-focused Copilot agent |
 | Command | `com.github.copilot/commands/corrlo-accounts.prompt.md` | List / set Corrlo accounts |
 
-## Install (quick — without marketplace)
+## Requirements
 
-1. Enable Agent Plugins if needed: `chat.plugins.enabled` = `true`.
-2. Or add the server in `.vscode/mcp.json`:
+- Corrlo account (https://www.corrlo.com)
+- GitHub Copilot Chat with Agent mode
+- Complete OAuth consent when the MCP server starts
+
+Full tool list, scopes, and host configs: see the [repository README](../../README.md).
+
+## Install
+
+### Marketplace
+
+```json
+{
+  "chat.plugins.enabled": true,
+  "chat.plugins.marketplaces": ["corrlo/copilot-plugins"]
+}
+```
+
+**Chat: Open Customizations** → Plugins → install **corrlo**.
+
+### Manual MCP only
 
 ```json
 {
@@ -32,12 +54,5 @@ Agent Plugins 1.0 package for **GitHub Copilot**: portable skills + Copilot agen
 }
 ```
 
-3. Copilot Chat → Agent mode → start/auth `corrlo` → Approve on Corrlo consent.
-4. Try: “List my Corrlo accounts.” or switch to the **Corrlo Workspace** agent.
-
-Skills load on demand when you ask about Corrlo setup or workspace/CRM data.
-
-## Marketplace
-
-- Custom: [corrlo/copilot-plugins](https://github.com/corrlo/copilot-plugins) (`chat.plugins.marketplaces`)
-- Default Awesome Copilot: submit after MCP Registry publish — see [docs/COPILOT_PLUGIN_CHECKLIST.md](../docs/COPILOT_PLUGIN_CHECKLIST.md) and [docs/MCP_REGISTRY_PUBLISH.md](../docs/MCP_REGISTRY_PUBLISH.md)
+1. Copilot Chat → Agent mode → start/auth `corrlo` → Approve on Corrlo consent.
+2. Try: “List my Corrlo accounts.” or use the **Corrlo Workspace** agent.
