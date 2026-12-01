@@ -7,7 +7,7 @@
 This repository publishes:
 
 1. The **hosted MCP server** metadata for the [GitHub MCP Registry](https://github.com/mcp) / official MCP Registry (`com.corrlo/mcp`)
-2. A **GitHub Copilot / VS Code Agent Plugin** marketplace package under `plugins/corrlo`
+2. A **GitHub Copilot / VS Code Agent Plugin** under `plugins/corrlo` (implement-from-task, PR-from-task, standup, CRM coding context + remote MCP)
 
 | | |
 |---|---|
@@ -37,7 +37,7 @@ Default production MCP requests these scopes:
 ```
 openid profile email offline_access
 account:employees:read account:subscription:read
-task:workspaces:read task:tasks:read task:files:read
+task:workspaces:read task:tasks:read task:comments:read task:files:read
 crm:companies:read crm:contacts:read crm:leads:read
 crm:opportunities:read crm:activities:read crm:pipelines:read
 ```
@@ -92,6 +92,15 @@ Use OAuth when prompted. Redirect URIs are registered via Dynamic Client Registr
 ```
 
 Then: **Chat: Open Customizations** → Plugins → install **corrlo**.
+
+### Copilot workflows in the plugin (beyond the MCP connector)
+
+| Workflow | Skill / command | What Copilot produces |
+|----------|-----------------|------------------------|
+| Implement from task | `corrlo-implement-task` | Repo-grounded plan + code changes from a Corrlo task |
+| PR from task | `corrlo-pr-from-task` | PR title/body from task criteria + branch diff |
+| Standup / focus | `corrlo-standup-brief` | Standup script correlating backlog with git/PRs |
+| CRM coding context | `corrlo-crm-coding-context` | Customer/deal constraints for in-repo changes |
 
 Plugin package details: [`plugins/corrlo/README.md`](./plugins/corrlo/README.md).
 

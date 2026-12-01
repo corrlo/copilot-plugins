@@ -1,61 +1,37 @@
 ---
 name: corrlo-workspace
-description: Use Corrlo MCP tools for accounts, employees, workspaces, backlog/tasks, projects, subscription usage, and CRM (companies, contacts, leads, opportunities, activities, pipeline). Use when the user asks about Corrlo work, tasks, CRM, employees, or subscription/MCP capacity.
+description: Route Corrlo work in GitHub Copilot to the right workflow skill and MCP reads. Use when the user mentions Corrlo tasks, CRM, backlog, employees, or subscription but has not already named a specific workflow.
 ---
+
+## Prefer workflow skills
+
+| User intent | Skill |
+|-------------|--------|
+| Implement / start a Corrlo task in this repo | `corrlo-implement-task` |
+| PR title/body from a Corrlo task + branch diff | `corrlo-pr-from-task` |
+| Standup / daily focus across Corrlo + git/PRs | `corrlo-standup-brief` |
+| Customer/deal context while coding | `corrlo-crm-coding-context` |
+| MCP missing / auth | `corrlo-setup` |
+
+This skill is the **router + light lookup** path when none of the above clearly match.
 
 ## Preconditions
 
-1. Ensure `corrlo_*` tools exist. If not, follow the `corrlo-setup` skill first.
-2. Resolve the active account (`corrlo_list_accounts` → `corrlo_set_account` when needed).
-3. Prefer Corrlo MCP over guessing from chat history or the web app.
+1. `corrlo_*` tools present (else `corrlo-setup`).
+2. Account selected when the user has multiple memberships.
 
-## Tool map (read-oriented)
+## Lightweight lookups
 
-| Intent | Tools |
-|--------|--------|
-| Who is signed in | `corrlo_whoami` |
-| Pick account | `corrlo_list_accounts`, `corrlo_set_account` |
-| Plan / capacity | `corrlo_get_subscription`, `corrlo_get_mcp_usage` |
-| People | `corrlo_list_employees`, `corrlo_search_employees` |
-| Workspaces | `corrlo_list_workspaces`, `corrlo_get_workspace` |
-| Backlog / tasks | `corrlo_search_backlog`, `corrlo_get_task` |
-| Activity projects | `corrlo_list_projects` |
-| Cross-search | `corrlo_quick_search` |
-| CRM companies | `corrlo_crm_list_companies`, `corrlo_crm_get_companie` |
-| CRM contacts | `corrlo_crm_list_contacts`, `corrlo_crm_get_contact` |
-| CRM leads | `corrlo_crm_list_leads`, `corrlo_crm_get_lead` |
-| CRM opportunities | `corrlo_crm_list_opportunities`, `corrlo_crm_get_opportunitie` |
-| CRM activities | `corrlo_crm_list_activities`, `corrlo_crm_get_activitie` |
-| Pipeline | `corrlo_crm_list_pipeline_stages` |
+Use MCP for facts, then answer in Copilot with ids/titles — do not stop at a tool catalog:
 
-Note: some CRM get tools keep pluralized names from the OpenAPI path (`…_companie`, `…_opportunitie`, `…_activitie`). Call the exact tool names.
+- Identity / plan: `corrlo_whoami`, `corrlo_get_subscription`, `corrlo_get_mcp_usage`
+- People: `corrlo_list_employees`, `corrlo_search_employees`
+- Work: `corrlo_list_workspaces`, `corrlo_search_backlog`, `corrlo_get_task`, `corrlo_list_task_comments`
+- CRM: `corrlo_crm_list_*` / `corrlo_crm_get_*` (exact pluralized get names), `corrlo_crm_list_pipeline_stages`
+- Cross-search: `corrlo_quick_search`
 
-## Recommended flows
-
-### Task / backlog question
-
-1. `corrlo_list_workspaces` → pick `workspaceId` (ask if ambiguous).
-2. `corrlo_search_backlog` with `workspaceId` (+ query/status/page as needed).
-3. `corrlo_get_task` for details.
-
-### CRM question
-
-1. List with a query/page (`corrlo_crm_list_*`).
-2. Get by id when the user needs a single record.
-3. For deal context, also load `corrlo_crm_list_pipeline_stages` when stage names matter.
-
-### “What can I see / am I over quota?”
-
-1. `corrlo_get_subscription`
-2. `corrlo_get_mcp_usage` if the user mentions MCP limits or daily capacity.
-
-## Response style
-
-- Lead with the answer (names, ids, counts), then short next steps.
-- When listing, show human titles plus ids the user may need later.
-- If a tool returns empty, say so and suggest a narrower query — do not fabricate rows.
-- If the API returns 403 / capacity errors, explain that the account subscription or MCP daily limit blocked the call.
+When the answer should change code or a PR, **hand off** to the matching workflow skill above.
 
 ## Writes
 
-Default Corrlo MCP deployments expose read tools only. Do not promise create/update/delete unless a write-capable tool is actually present in the session.
+Default hosted MCP is read-oriented. Do not promise creates/updates unless write tools are actually listed in the session.
